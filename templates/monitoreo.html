@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Monitoreo IoT{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Monitoreo IoT en Tiempo Real</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-secondary" onclick="location.reload()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Actualizar
+            </button>
+        </div>
+    </div>
+    
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                    <line x1="12" y1="20" x2="12.01" y2="20"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Sensores Activos</div>
+                <div class="kpi-value">24<span class="kpi-unit">/30</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Alertas Activas</div>
+                <div class="kpi-value">3</div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Consumo Energético</div>
+                <div class="kpi-value">1,245<span class="kpi-unit">kW</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Datos Recopilados</div>
+                <div class="kpi-value">15.2<span class="kpi-unit">GB</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="settings-section">
+        <h2>Configuración de Sensores</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Esta sección permite configurar y gestionar los sensores IoT conectados al sistema. 
+            Integración con Flask para comunicación en tiempo real con dispositivos.
+        </p>
+        <div style="padding: 2rem; background: var(--bg-secondary); border-radius: var(--radius-md); text-align: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 64px; height: 64px; margin: 0 auto 1rem; color: var(--color-primary);">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <line x1="12" y1="20" x2="12.01" y2="20"/>
+            </svg>
+            <h3 style="margin-bottom: 0.5rem;">Sistema IoT Listo</h3>
+            <p style="color: var(--text-secondary);">
+                Flask está configurado para recibir datos de sensores a través de endpoints API.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

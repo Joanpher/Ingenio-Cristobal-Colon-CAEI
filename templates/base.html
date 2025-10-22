@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Mantenimiento{% endblock %} - Ingenio Cristóbal Colón</title>
+    <!-- CSS principal del sistema -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- CSS de la barra de navegación superior -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <!-- CSS específico de cada página (dashboard, equipos, etc.) -->
+    {% block extra_css %}{% endblock %}
+    <!-- Librería Chart.js para gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{{ session.get('theme', 'dark') }}-theme">
+    {% if session.get('user') %}
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <!-- Contiene el menú hamburger, título del sistema y perfil de usuario -->
+    <nav class="top-navbar">
+        <div class="navbar-left">
+            <!-- Botón hamburger para mostrar/ocultar el sidebar -->
+            <button class="hamburger-menu" id="menuToggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h1 class="navbar-title">Sistema de Mantenimiento - Ingenio Cristóbal Colón</h1>
+        </div>
+        <div class="navbar-right">
+            <!-- Agregado enlace al perfil cuando se hace click en la foto -->
+            <!-- Perfil de usuario con foto - al hacer click redirige a /perfil -->
+            <a href="{{ url_for('perfil') }}" class="user-profile" id="userProfileBtn">
+                <img src="{{ session.get('profile_picture', 'https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff') }}" 
+                     alt="Perfil" class="profile-picture">
+                <span class="user-name">{{ session.get('user', 'Admin') }}</span>
+            </a>
+        </div>
+    </nav>
+    
+    <div class="app-container">
+        <!-- SIDEBAR / MENÚ LATERAL -->
+        <!-- Menú principal con todas las opciones del sistema -->
+        <!-- Se puede ocultar/mostrar con el botón hamburger -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Encabezado del sidebar con logo y título -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </div>
+                <h1 class="sidebar-title">Sistema<span>Mantenimiento</span></h1>
+                <p class="sidebar-subtitle">CAEI</p>
+            </div>
+            
+            <!-- NAVEGACIÓN PRINCIPAL -->
+            <!-- Cada enlace tiene un icono SVG y texto descriptivo -->
+            <!-- La clase 'active' se aplica automáticamente a la página actual -->
+            <nav class="sidebar-nav">
+                <!-- Dashboard: Vista general con métricas y gráficos -->
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                
+                <!-- Equipos: Lista y gestión de maquinaria -->
+                <a href="{{ url_for('equipos') }}" class="nav-item {% if request.endpoint == 'equipos' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    <span>Equipos</span>
+                </a>
+                
+                <!-- Mantenimiento: Registro y seguimiento de fallas -->
+                <a href="{{ url_for('mantenimiento') }}" class="nav-item {% if request.endpoint == 'mantenimiento' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                    <span>Mantenimiento</span>
+                </a>
+                
+                <!-- Monitoreo IoT: Sensores y datos en tiempo real -->
+                <a href="{{ url_for('monitoreo') }}" class="nav-item {% if request.endpoint == 'monitoreo' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    <span>Monitoreo IoT</span>
+                </a>
+                
+                <!-- Reportes: Generación de informes y estadísticas -->
+                <a href="{{ url_for('reportes') }}" class="nav-item {% if request.endpoint == 'reportes' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    <span>Reportes</span>
+                </a>
+                
+                <!-- Alertas: Notificaciones y avisos del sistema -->
+                <a href="{{ url_for('alertas') }}" class="nav-item {% if request.endpoint == 'alertas' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span>Alertas</span>
+                </a>
+                
+                <div class="nav-divider"></div>
+                
+                <!-- Ajustes: Configuración de tema y colores -->
+                <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+                    </svg>
+                    <span>Ajustes</span>
+                </a>
+                
+                <!-- Perfil: Información personal y foto de perfil -->
+                <a href="{{ url_for('perfil') }}" class="nav-item {% if request.endpoint == 'perfil' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>Perfil</span>
+                </a>
+                
+                <!-- Cerrar Sesión -->
+                <a href="{{ url_for('logout') }}" class="nav-item nav-item-logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- CONTENIDO PRINCIPAL -->
+        <!-- Aquí se renderiza el contenido de cada página -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+    <!-- SCRIPTS PRINCIPALES -->
+    <script>
+        // TOGGLE DEL MENÚ HAMBURGER
+        // Muestra/oculta el sidebar cuando se hace click en el botón hamburger
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.querySelector('.main-content');
+        
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            this.classList.toggle('active');
+        });
+        
+        // APLICAR COLOR GUARDADO AL SIDEBAR
+        // Recupera el color personalizado guardado en la sesión
+        const savedColor = '{{ session.get("primary_color", "#2563eb") }}';
+        if (savedColor) {
+            updateSidebarColor(savedColor);
+        }
+        
+        // FUNCIÓN PARA ACTUALIZAR COLOR DEL SIDEBAR
+        // Aplica un gradiente vertical con el color seleccionado
+        function updateSidebarColor(color) {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                // Crea un gradiente de 3 tonos: color base, -20% más oscuro, -40% más oscuro
+                sidebar.style.background = `linear-gradient(180deg, ${color} 0%, ${adjustColor(color, -20)} 50%, ${adjustColor(color, -40)} 100%)`;
+            }
+        }
+        
+        // FUNCIÓN PARA AJUSTAR BRILLO DEL COLOR
+        // Oscurece o aclara un color hexadecimal por un porcentaje
+        function adjustColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+            const G = Math.max(0, Math.min(255, (num >> 8 & 0x00FF) + amt));
+            const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+            return "#" + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+        }
+        
+        // CARGAR FOTO DE PERFIL GUARDADA
+        // Recupera la foto de perfil del localStorage y la aplica al navbar
+        const savedProfilePicture = localStorage.getItem('profilePicture');
+        if (savedProfilePicture) {
+            const navbarPicture = document.querySelector('.top-navbar .profile-picture');
+            if (navbarPicture) {
+                navbarPicture.src = savedProfilePicture;
+            }
+        }
+    </script>
+    {% endif %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

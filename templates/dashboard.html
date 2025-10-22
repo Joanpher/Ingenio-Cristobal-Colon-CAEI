@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Visión General</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-secondary" onclick="location.reload()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Actualizar
+            </button>
+        </div>
+    </div>
+    
+    <!-- Machinery Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-total">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">Maquinaria Total</div>
+                <div class="stat-value">{{ metricas.total_equipos }}</div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-working">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">En Funcionamiento</div>
+                <div class="stat-value">{{ metricas.equipos_operativos }}</div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-maintenance">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-label">En Mantenimiento</div>
+                <div class="stat-value">{{ metricas.equipos_mantenimiento }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Disponibilidad</div>
+                <div class="kpi-value">{{ "%.2f"|format(metricas.disponibilidad) }}<span class="kpi-unit">%</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Confiabilidad</div>
+                <div class="kpi-value">{{ "%.2f"|format(metricas.confiabilidad) }}<span class="kpi-unit">%</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 2h4"/>
+                    <path d="M12 14v-4"/>
+                    <path d="M4 13a8 8 0 0 1 7.5-7.95"/>
+                    <path d="M20 13a8 8 0 0 1-7.5 7.95"/>
+                    <path d="M12 18h.01"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">MTBF</div>
+                <div class="kpi-value">{{ "%.0f"|format(metricas.mtbf) }}<span class="kpi-unit">h</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">MTTA</div>
+                <div class="kpi-value">{{ "%.1f"|format(metricas.mtta) }}<span class="kpi-unit">h</span></div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">MTTR</div>
+                <div class="kpi-value">{{ "%.1f"|format(metricas.mttr) }}<span class="kpi-unit">h</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Disponibilidad</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="disponibilidadChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Confiabilidad</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="confiabilidadChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>MTBF (Tiempo Medio Entre Fallas)</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="mtbfChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>MTTR (Tiempo Medio de Reparación)</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="mttrChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>MTTA (Tiempo Medio de Reconocimiento)</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="mttaChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de Fallas Recientes -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Fallas Recientes</h3>
+            <div class="table-stats">
+                <span class="stat-badge stat-primary">Total: {{ fallas|length }}</span>
+                <span class="stat-badge stat-success">Costo Total: DOP ${{ "{:,.0f}".format(metricas.costo_total) }}</span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Equipo</th>
+                        <th>Falla</th>
+                        <th>Fecha</th>
+                        <th>Tiempo (h)</th>
+                        <th>Costo (DOP)</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for falla in fallas[:10] %}
+                    <tr>
+                        <td><strong>{{ falla.equipo }}</strong></td>
+                        <td>{{ falla.falla }}</td>
+                        <td>{{ falla.fecha }}</td>
+                        <td>{{ falla.tiempo_reparacion }}h</td>
+                        <td>${{ "{:,.0f}".format(falla.costo) }}</td>
+                        <td>
+                            <span class="badge {% if falla.estado == 'Reparado' %}badge-success{% else %}badge-warning{% endif %}">
+                                {{ falla.estado }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chartData = {{ datos_graficos|tojson }};
+    
+    // Configuración común para todos los gráficos
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                grid: {
+                    color: 'rgba(255, 255, 255, 0.05)'
+                },
+                ticks: {
+                    color: 'rgba(255, 255, 255, 0.7)'
+                }
+            },
+            x: {
+                grid: {
+                    color: 'rgba(255, 255, 255, 0.05)'
+                },
+                ticks: {
+                    color: 'rgba(255, 255, 255, 0.7)'
+                }
+            }
+        }
+    };
+    
+    // Gráfico de Disponibilidad
+    new Chart(document.getElementById('disponibilidadChart'), {
+        type: 'line',
+        data: {
+            labels: chartData.meses,
+            datasets: [{
+                label: 'Disponibilidad (%)',
+                data: chartData.disponibilidad,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: commonOptions
+    });
+    
+    // Gráfico de Confiabilidad
+    new Chart(document.getElementById('confiabilidadChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.meses,
+            datasets: [{
+                label: 'Confiabilidad (%)',
+                data: chartData.confiabilidad,
+                backgroundColor: '#3b82f6',
+                borderRadius: 4
+            }]
+        },
+        options: commonOptions
+    });
+    
+    // Gráfico de MTBF
+    new Chart(document.getElementById('mtbfChart'), {
+        type: 'line',
+        data: {
+            labels: chartData.meses,
+            datasets: [{
+                label: 'MTBF (horas)',
+                data: chartData.mtbf,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: commonOptions
+    });
+    
+    // Gráfico de MTTR
+    new Chart(document.getElementById('mttrChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.meses,
+            datasets: [{
+                label: 'MTTR (horas)',
+                data: chartData.mttr,
+                backgroundColor: '#ef4444',
+                borderRadius: 4
+            }]
+        },
+        options: commonOptions
+    });
+    
+    // Gráfico de MTTA
+    new Chart(document.getElementById('mttaChart'), {
+        type: 'line',
+        data: {
+            labels: chartData.meses,
+            datasets: [{
+                label: 'MTTA (horas)',
+                data: chartData.mtta,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: commonOptions
+    });
+</script>
+{% endblock %}

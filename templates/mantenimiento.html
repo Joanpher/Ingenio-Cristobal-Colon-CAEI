@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Mantenimiento{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mantenimiento.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Registro de Mantenimiento</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-primary" onclick="abrirModalNuevaFalla()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Nueva Falla
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Historial de Fallas</h3>
+            <div class="table-stats">
+                <span class="stat-badge stat-primary">Total: {{ fallas|length }}</span>
+                <span class="stat-badge stat-success">Reparadas: {{ fallas|selectattr('estado', 'equalto', 'Reparado')|list|length }}</span>
+                <span class="stat-badge stat-warning">En Proceso: {{ fallas|selectattr('estado', 'equalto', 'En reparación')|list|length }}</span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Equipo</th>
+                        <th>Falla</th>
+                        <th>Fecha</th>
+                        <th>Tiempo (h)</th>
+                        <th>Costo (DOP)</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for falla in fallas %}
+                    <tr>
+                        <td>{{ falla.id }}</td>
+                        <td><strong>{{ falla.equipo }}</strong></td>
+                        <td>{{ falla.falla }}</td>
+                        <td>{{ falla.fecha }}</td>
+                        <td>{{ falla.tiempo_reparacion }}h</td>
+                        <td>${{ "{:,.0f}".format(falla.costo) }}</td>
+                        <td>
+                            <select class="badge-select {% if falla.estado == 'Reparado' %}badge-success{% elif falla.estado == 'En reparación' %}badge-warning{% else %}badge-danger{% endif %}" 
+                                    onchange="cambiarEstadoFalla({{ falla.id }}, this.value)">
+                                <option value="Pendiente" {% if falla.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                                <option value="En reparación" {% if falla.estado == 'En reparación' %}selected{% endif %}>En reparación</option>
+                                <option value="Reparado" {% if falla.estado == 'Reparado' %}selected{% endif %}>Reparado</option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalNuevaFalla" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Registrar Nueva Falla</h2>
+            <button class="modal-close" onclick="cerrarModalNuevaFalla()">&times;</button>
+        </div>
+        <form id="formNuevaFalla" onsubmit="agregarFalla(event)">
+            <div class="form-group">
+                <label for="equipo">Equipo</label>
+                <input type="text" id="equipo" name="equipo" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="falla">Descripción de la Falla</label>
+                <textarea id="falla" name="falla" class="form-control" rows="3" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="fecha">Fecha</label>
+                <input type="date" id="fecha" name="fecha" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tiempo_reparacion">Tiempo de Reparación (horas)</label>
+                <input type="number" id="tiempo_reparacion" name="tiempo_reparacion" class="form-control" min="0" step="0.1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="costo">Costo (DOP)</label>
+                <input type="number" id="costo" name="costo" class="form-control" min="0" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="estado_falla">Estado</label>
+                <select id="estado_falla" name="estado" class="form-control" required>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En reparación">En reparación</option>
+                    <option value="Reparado">Reparado</option>
+                </select>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Registrar Falla</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalNuevaFalla()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function abrirModalNuevaFalla() {
+    document.getElementById('modalNuevaFalla').style.display = 'flex';
+    // Set today's date as default
+    document.getElementById('fecha').valueAsDate = new Date();
+}
+
+function cerrarModalNuevaFalla() {
+    document.getElementById('modalNuevaFalla').style.display = 'none';
+    document.getElementById('formNuevaFalla').reset();
+}
+
+async function agregarFalla(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const data = {
+        equipo: formData.get('equipo'),
+        falla: formData.get('falla'),
+        fecha: formData.get('fecha'),
+        tiempo_reparacion: formData.get('tiempo_reparacion'),
+        costo: formData.get('costo'),
+        estado: formData.get('estado')
+    };
+    
+    try {
+        const response = await fetch('/api/fallas/agregar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Falla registrada exitosamente');
+            location.reload();
+        } else {
+            alert('Error al registrar falla: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error al registrar falla');
+        console.error(error);
+    }
+}
+
+async function cambiarEstadoFalla(fallaId, nuevoEstado) {
+    try {
+        const response = await fetch(`/api/fallas/${fallaId}/estado`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ estado: nuevoEstado })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            location.reload();
+        } else {
+            alert('Error al actualizar estado: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error al actualizar estado');
+        console.error(error);
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('modalNuevaFalla');
+    if (event.target == modal) {
+        cerrarModalNuevaFalla();
+    }
+}
+</script>
+{% endblock %}

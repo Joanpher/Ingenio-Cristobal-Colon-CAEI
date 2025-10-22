@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAEI</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script src="Js/login.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Formulario de Registro -->
+        <div class="form-container register-container">
+            <div class="form-section">
+                <h2>Crea una Cuenta</h2>
+                <form>
+                    <div class="input-group">
+                        <input type="text" placeholder="CAEI" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" placeholder="CEAI@test.com" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" placeholder="........" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <button type="submit" class="btn-primary">Registrarse</button>
+                    <p class="social-text"> </p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-google"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </form>
+            </div>
+            <div class="welcome-section">
+                <h2>¡Hola, bienvenido!</h2>
+                <p>¿Ya tienes una cuenta?</p>
+                <button class="btn-outline" onclick="toggleForm()">Iniciar Sesión</button>
+            </div>
+        </div>
+
+        <!-- Formulario de Login -->
+        <div class="form-container login-container">
+            <div class="welcome-section">
+                <h2>¡Hola, bienvenido!</h2>
+                <p>¿No tienes una cuenta?</p>
+                <button class="btn-outline" onclick="toggleForm()">Registrarse</button>
+            </div>
+            <div class="form-section">
+                <h2>Ingenio Cristóbal Colón CAEI</h2>
+                <form>
+                    <div class="input-group">
+                        <input type="text" placeholder="CEAI" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" placeholder="........" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <a href="#" class="forgot-password">¿Has olvidado tu contraseña?</a>
+                    <button type="submit" class="btn-primary">Iniciar Sesión</button>
+                    <p class="social-text"> </p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-google"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

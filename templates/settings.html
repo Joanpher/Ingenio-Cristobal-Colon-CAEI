@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>Configuración de la Cuenta</h1>
+        <p>Personaliza la apariencia y preferencias del sistema</p>
+    </div>
+    
+    <form method="POST" class="settings-form">
+        <div class="settings-section">
+            <h2>Apariencia</h2>
+            
+            <div class="form-group">
+                <label for="theme">Tema</label>
+                <select id="theme" name="theme" class="form-control">
+                    <option value="dark" {% if session.get('theme', 'dark') == 'dark' %}selected{% endif %}>Oscuro</option>
+                    <option value="light" {% if session.get('theme', 'dark') == 'light' %}selected{% endif %}>Claro</option>
+                </select>
+                <small class="form-text">Selecciona el tema de color para la interfaz</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="primary_color">Color Principal</label>
+                <div class="color-picker-group">
+                    <input type="color" id="primary_color" name="primary_color" 
+                           value="{{ session.get('primary_color', '#2563eb') }}" 
+                           class="color-input">
+                    <input type="text" id="primary_color_text" 
+                           value="{{ session.get('primary_color', '#2563eb') }}" 
+                           class="form-control color-text"
+                           readonly>
+                </div>
+                <small class="form-text">Personaliza el color principal del sistema y del menú lateral</small>
+            </div>
+            
+            <div class="color-presets">
+                <label>Colores Predefinidos</label>
+                <div class="preset-colors">
+                    <button type="button" class="color-preset" data-color="#2563eb" style="background: #2563eb;" title="Azul"></button>
+                    <button type="button" class="color-preset" data-color="#10b981" style="background: #10b981;" title="Verde"></button>
+                    <button type="button" class="color-preset" data-color="#f59e0b" style="background: #f59e0b;" title="Ámbar"></button>
+                    <button type="button" class="color-preset" data-color="#ef4444" style="background: #ef4444;" title="Rojo"></button>
+                    <button type="button" class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6;" title="Violeta"></button>
+                    <button type="button" class="color-preset" data-color="#ec4899" style="background: #ec4899;" title="Rosa"></button>
+                    <button type="button" class="color-preset" data-color="#06b6d4" style="background: #06b6d4;" title="Cian"></button>
+                    <button type="button" class="color-preset" data-color="#84cc16" style="background: #84cc16;" title="Lima"></button>
+                </div>
+            </div>
+            
+            <!-- Added custom color addition section -->
+            <div class="custom-color-section">
+                <label>Agregar Color Personalizado</label>
+                <div class="custom-color-input">
+                    <input type="color" id="custom_color_picker" class="color-input">
+                    <button type="button" id="add_custom_color" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Agregar Color
+                    </button>
+                </div>
+                <div id="custom_colors_list" class="preset-colors" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+        
+        <div class="settings-actions">
+            <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Guardar Cambios
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="location.reload()">
+                Cancelar
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Sincronizar color picker con input de texto
+    const colorInput = document.getElementById('primary_color');
+    const colorText = document.getElementById('primary_color_text');
+    
+    colorInput.addEventListener('input', function() {
+        colorText.value = this.value;
+        updatePreview(this.value);
+    });
+    
+    document.querySelectorAll('.color-preset').forEach(button => {
+        button.addEventListener('click', function() {
+            const color = this.dataset.color;
+            colorInput.value = color;
+            colorText.value = color;
+            updatePreview(color);
+            updateSidebarColor(color);
+        });
+    });
+    
+    function updatePreview(color) {
+        document.documentElement.style.setProperty('--color-primary', color);
+    }
+    
+    function updateSidebarColor(color) {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.style.background = `linear-gradient(180deg, ${color} 0%, ${adjustColor(color, -20)} 50%, ${adjustColor(color, -40)} 100%)`;
+        }
+    }
+    
+    function adjustColor(color, percent) {
+        const num = parseInt(color.replace("#",""), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+        const G = Math.max(0, Math.min(255, (num >> 8 & 0x00FF) + amt));
+        const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+        return "#" + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+    }
+    
+    document.getElementById('theme').addEventListener('change', function() {
+        document.body.className = this.value + '-theme';
+        
+        if (this.value === 'dark') {
+            document.documentElement.style.setProperty('--text-primary', '#ffffff');
+            document.documentElement.style.setProperty('--text-secondary', '#cbd5e1');
+            document.documentElement.style.setProperty('--text-muted', '#94a3b8');
+        } else {
+            document.documentElement.style.setProperty('--text-primary', '#0f172a');
+            document.documentElement.style.setProperty('--text-secondary', '#475569');
+            document.documentElement.style.setProperty('--text-muted', '#64748b');
+        }
+    });
+    
+    let customColors = JSON.parse(localStorage.getItem('customColors') || '[]');
+    
+    function renderCustomColors() {
+        const container = document.getElementById('custom_colors_list');
+        container.innerHTML = '';
+        customColors.forEach((color, index) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'color-preset';
+            btn.style.background = color;
+            btn.dataset.color = color;
+            btn.title = color;
+            btn.addEventListener('click', function() {
+                colorInput.value = color;
+                colorText.value = color;
+                updatePreview(color);
+                updateSidebarColor(color);
+            });
+            container.appendChild(btn);
+        });
+    }
+    
+    document.getElementById('add_custom_color').addEventListener('click', function() {
+        const newColor = document.getElementById('custom_color_picker').value;
+        if (!customColors.includes(newColor)) {
+            customColors.push(newColor);
+            localStorage.setItem('customColors', JSON.stringify(customColors));
+            renderCustomColors();
+        }
+    });
+    
+    renderCustomColors();
+</script>
+{% endblock %}

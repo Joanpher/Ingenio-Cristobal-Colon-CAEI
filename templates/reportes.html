@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reportes.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Reportes y Análisis</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Exportar PDF
+            </button>
+        </div>
+    </div>
+    
+    <div class="settings-section">
+        <h2>Generación de Reportes</h2>
+        <form class="auth-form" style="max-width: 600px;">
+            <div class="form-group">
+                <label>Tipo de Reporte</label>
+                <select class="form-control">
+                    <option>Reporte Mensual de Mantenimiento</option>
+                    <option>Análisis de Costos</option>
+                    <option>Disponibilidad de Equipos</option>
+                    <option>Fallas por Equipo</option>
+                    <option>Reporte Anual</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Fecha Inicio</label>
+                <input type="date" class="form-control" value="2025-01-01">
+            </div>
+            
+            <div class="form-group">
+                <label>Fecha Fin</label>
+                <input type="date" class="form-control" value="2025-12-31">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                Generar Reporte
+            </button>
+        </form>
+    </div>
+    
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Reportes Recientes</h3>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Fecha Generación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Reporte Enero 2025</strong></td>
+                        <td>Mensual</td>
+                        <td>2025-02-01</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                Descargar
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Análisis Costos Q4 2024</strong></td>
+                        <td>Trimestral</td>
+                        <td>2025-01-15</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                Descargar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

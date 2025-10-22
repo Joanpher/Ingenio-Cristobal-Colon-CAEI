@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Alertas{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Centro de Alertas</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+                </svg>
+                Configurar
+            </button>
+        </div>
+    </div>
+    
+    <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Críticas</div>
+                <div class="kpi-value">2</div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Advertencias</div>
+                <div class="kpi-value">5</div>
+            </div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+            </div>
+            <div class="kpi-content">
+                <div class="kpi-label">Informativas</div>
+                <div class="kpi-value">12</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Alertas Activas</h3>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Prioridad</th>
+                        <th>Equipo</th>
+                        <th>Mensaje</th>
+                        <th>Fecha/Hora</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-danger">Crítica</span></td>
+                        <td><strong>MOLINO 03</strong></td>
+                        <td>Temperatura excede límite seguro (85°C)</td>
+                        <td>2025-10-21 14:30</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                Atender
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-danger">Crítica</span></td>
+                        <td><strong>CALDERA</strong></td>
+                        <td>Presión baja detectada</td>
+                        <td>2025-10-21 13:15</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                Atender
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-warning">Advertencia</span></td>
+                        <td><strong>BOMBA DE JUGO MIXTO 01</strong></td>
+                        <td>Vibración anormal detectada</td>
+                        <td>2025-10-21 12:45</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                Revisar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

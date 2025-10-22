@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Equipos{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/equipos.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Gestión de Equipos</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-primary" onclick="abrirModalAgregarEquipo()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Agregar Equipo
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Lista de Equipos</h3>
+            <div class="table-stats">
+                <span class="stat-badge stat-primary">Total: {{ equipos|length }}</span>
+                <span class="stat-badge stat-success">Operativos: {{ equipos|selectattr('estado', 'equalto', 'Operativo')|list|length }}</span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Fallas/Año</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for equipo in equipos %}
+                    <tr>
+                        <td>{{ equipo.id }}</td>
+                        <td><strong>{{ equipo.nombre }}</strong></td>
+                        <td>{{ equipo.tipo }}</td>
+                        <td>
+                            <span class="badge {% if equipo.estado == 'Operativo' %}badge-success{% else %}badge-warning{% endif %}">
+                                {{ equipo.estado }}
+                            </span>
+                        </td>
+                        <td>{{ equipo.fallas_año }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalAgregarEquipo" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Agregar Nuevo Equipo</h2>
+            <button class="modal-close" onclick="cerrarModalAgregarEquipo()">&times;</button>
+        </div>
+        <form id="formAgregarEquipo" onsubmit="agregarEquipo(event)">
+            <div class="form-group">
+                <label for="nombre">Nombre del Equipo</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" class="form-control" required>
+                    <option value="">Seleccionar tipo...</option>
+                    <option value="Transporte">Transporte</option>
+                    <option value="Molino">Molino</option>
+                    <option value="Procesamiento">Procesamiento</option>
+                    <option value="Bombeo">Bombeo</option>
+                    <option value="Generación">Generación</option>
+                    <option value="Almacenamiento">Almacenamiento</option>
+                    <option value="Filtración">Filtración</option>
+                    <option value="Nivelación">Nivelación</option>
+                    <option value="Agrícola">Agrícola</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control" required>
+                    <option value="Operativo">Operativo</option>
+                    <option value="Mantenimiento">Mantenimiento</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="fallas_año">Fallas Estimadas por Año</label>
+                <input type="number" id="fallas_año" name="fallas_año" class="form-control" min="0" value="0" required>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Agregar Equipo</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalAgregarEquipo()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function abrirModalAgregarEquipo() {
+    document.getElementById('modalAgregarEquipo').style.display = 'flex';
+}
+
+function cerrarModalAgregarEquipo() {
+    document.getElementById('modalAgregarEquipo').style.display = 'none';
+    document.getElementById('formAgregarEquipo').reset();
+}
+
+async function agregarEquipo(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const data = {
+        nombre: formData.get('nombre'),
+        tipo: formData.get('tipo'),
+        estado: formData.get('estado'),
+        fallas_año: formData.get('fallas_año')
+    };
+    
+    try {
+        const response = await fetch('/api/equipos/agregar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Equipo agregado exitosamente');
+            location.reload();
+        } else {
+            alert('Error al agregar equipo: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error al agregar equipo');
+        console.error(error);
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('modalAgregarEquipo');
+    if (event.target == modal) {
+        cerrarModalAgregarEquipo();
+    }
+}
+</script>
+{% endblock %}

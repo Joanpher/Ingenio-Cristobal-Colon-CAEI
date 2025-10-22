@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Ingenio Cristóbal Colón</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+    <!-- Split-screen login design matching reference images -->
+    <div class="login-wrapper">
+        <div class="login-container" id="loginContainer">
+            <!-- Left Panel - Welcome/Register -->
+            <div class="login-panel login-panel-left" id="leftPanel">
+                <div class="panel-content">
+                    <h1 class="welcome-title">¡Hola, bienvenido!</h1>
+                    <p class="welcome-subtitle">¿No tienes una cuenta?</p>
+                    <button class="btn-outline" id="showRegister">Registrarse</button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Login Form -->
+            <div class="login-panel login-panel-right" id="rightPanel">
+                <div class="form-container">
+                    <h2 class="form-title">Ingenio Cristóbal Colón CAEI</h2>
+                    <form id="loginForm" class="auth-form">
+                        <div class="form-group">
+                            <input type="text" id="loginUsername" name="username" placeholder="CAEI" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" id="loginPassword" name="password" placeholder="••••••••" required>
+                        </div>
+                        <a href="#" class="forgot-password">¿Has olvidado tu contraseña?</a>
+                        <button type="submit" class="btn-primary">Iniciar Sesión</button>
+                        <div class="social-login">
+                            <button type="button" class="social-btn"><span>G</span></button>
+                            <button type="button" class="social-btn"><span>f</span></button>
+                            <button type="button" class="social-btn"><span>in</span></button>
+                            <button type="button" class="social-btn"><span>@</span></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Register Panel (Hidden by default) -->
+            <div class="login-panel login-panel-register" id="registerPanel" style="display: none;">
+                <div class="form-container">
+                    <h2 class="form-title">Crea una Cuenta</h2>
+                    <form id="registerForm" class="auth-form">
+                        <div class="form-group">
+                            <input type="text" id="registerName" name="name" placeholder="CAEI" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="registerEmail" name="email" placeholder="CAEI@test.com" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" id="registerPassword" name="password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Registrarse</button>
+                        <div class="social-login">
+                            <button type="button" class="social-btn"><span>G</span></button>
+                            <button type="button" class="social-btn"><span>f</span></button>
+                            <button type="button" class="social-btn"><span>in</span></button>
+                            <button type="button" class="social-btn"><span>@</span></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('loginContainer');
+        const leftPanel = document.getElementById('leftPanel');
+        const rightPanel = document.getElementById('rightPanel');
+        const registerPanel = document.getElementById('registerPanel');
+        const showRegisterBtn = document.getElementById('showRegister');
+
+        let isRegisterMode = false;
+
+        showRegisterBtn.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            
+            if (isRegisterMode) {
+                // Switch to register mode
+                container.classList.add('register-mode');
+                leftPanel.querySelector('.welcome-title').textContent = '¡Hola, bienvenido!';
+                leftPanel.querySelector('.welcome-subtitle').textContent = '¿Ya tienes una cuenta?';
+                showRegisterBtn.textContent = 'Iniciar Sesión';
+                
+                setTimeout(() => {
+                    rightPanel.style.display = 'none';
+                    registerPanel.style.display = 'flex';
+                }, 300);
+            } else {
+                // Switch to login mode
+                container.classList.remove('register-mode');
+                leftPanel.querySelector('.welcome-title').textContent = '¡Hola, bienvenido!';
+                leftPanel.querySelector('.welcome-subtitle').textContent = '¿No tienes una cuenta?';
+                showRegisterBtn.textContent = 'Registrarse';
+                
+                setTimeout(() => {
+                    registerPanel.style.display = 'none';
+                    rightPanel.style.display = 'flex';
+                }, 300);
+            }
+        });
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                window.location.href = '/dashboard';
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        });
+
+        // Handle register form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            if (response.ok) {
+                alert('Registro exitoso. Por favor inicia sesión.');
+                showRegisterBtn.click(); // Switch back to login
+            }
+        });
+    </script>
+</body>
+</html>

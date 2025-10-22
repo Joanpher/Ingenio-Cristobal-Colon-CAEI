@@ -1,0 +1,65 @@
+/* Settings specific styles */
+.settings-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.color-picker-group {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.color-input {
+  width: 60px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.color-text {
+  flex: 1;
+}
+
+.color-presets {
+  margin-top: 1rem;
+}
+
+.preset-colors {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.color-preset {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.color-preset:hover {
+  transform: scale(1.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.color-preset:active {
+  transform: scale(0.95);
+}
+
+/* Light theme adjustments */
+body.light-theme .color-input {
+  border-color: #e5e7eb;
+}
+
+body.light-theme .color-preset {
+  border-color: #e5e7eb;
+}
+
+body.light-theme .color-preset:hover {
+  border-color: #9ca3af;
+}
