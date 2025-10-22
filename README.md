@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Sistema de Mantenimiento - Ingenio Cristóbal Colón
 
 Sistema web de gestión de mantenimiento de maquinarias para el Ingenio Cristóbal Colón, desarrollado con Flask, HTML, CSS y Python.
@@ -86,3 +87,6 @@ def recibir_datos_sensor():
 - Agregar reportes PDF
 - Implementar notificaciones por email
 - Sistema de roles y permisos
+=======
+# Ingenio-Cristobal-Colon-CAEI
+>>>>>>> origin/main
